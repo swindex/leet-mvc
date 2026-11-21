@@ -3,7 +3,7 @@ import { isFunction } from '../../helpers';
 import { tryCall } from '../../helpers';
 import { Objects } from '../../Objects';
 import { DOM } from '../../DOM';
-import { EAttrResult } from '../types';
+import { EAttrResult, collectFieldHooks } from '../types';
 import type { VDom, DirectiveContext } from '../types';
 import { ExpressionCompiler } from '../ExpressionCompiler';
 
@@ -241,7 +241,7 @@ export function componentDirective(on: VDom, inject: any, ctx: DirectiveContext)
       const BinderClass = ctx.binder.constructor;
       component.binder = new BinderClass(component)
         .setInjectVars(inj)
-        .bindElements(component.events, component.template);
+        .bindElements({ ...collectFieldHooks(component), ...component.events }, component.template);
       
       const componentVDom = component.binder!.vdom;
 

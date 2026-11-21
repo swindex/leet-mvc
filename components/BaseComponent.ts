@@ -2,7 +2,9 @@ import { Binder } from "../core/binder/Binder";
 import { ChangeWatcher } from "../core/ChangeWatcher";
 import { Objects } from "../core/Objects";
 import { tryCall } from "../core/helpers";
+import { FieldHooks } from "../core/binder/types";
 
+export interface BaseComponent extends FieldHooks {}
 export class BaseComponent extends ChangeWatcher {
   [key: string]: any;
   binder!: Binder;

@@ -48,7 +48,109 @@ export interface EventCallbacks {
   focus: ((event: Event) => void) | null;
   input: ((event: Event) => void) | null;
   click: ((event: Event) => void) | null;
-  [key: string]: ((event: Event) => void) | null;
+  blur?: ((event: Event) => void) | null;
+  [key: string]: ((event: Event) => void) | null | undefined;
+}
+
+/**
+ * Event received by onField* hooks. Target is the bound form element.
+ */
+export type FieldEvent = Event & { target: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement };
+
+/**
+ * Map of DOM event name -> hook method name, for events delivered to every two-way bound form element
+ */
+export const FIELD_HOOKS = {
+  focus: 'onFieldFocus',
+  blur: 'onFieldBlur',
+  input: 'onFieldInput',
+  change: 'onFieldChange',
+  click: 'onFieldClick',
+} as const;
+
+/**
+ * Optional hooks a page or component can implement to react to events of all its two-way bound form elements.
+ * The bound model property is already updated when the hook is called. Return a truthy value to force a repaint.
+ */
+export interface FieldHooks {
+  /**
+   * ***Override***
+   * Called when any two-way bound form element (`bind`, `[bind]`, `[(prop)]`) receives focus.
+   * @param {FieldEvent} ev focus event; `ev.target` is the focused element
+   * @returns truthy value to force a repaint of the element's parent
+   * @example
+   * onFieldFocus(ev: FieldEvent) {
+   *   this.activeField = ev.target.name;
+   * }
+   */
+  onFieldFocus?(ev: FieldEvent): unknown;
+
+  /**
+   * ***Override***
+   * Called when any two-way bound form element loses focus.
+   * @param {FieldEvent} ev blur event; `ev.target` is the element that lost focus
+   * @returns truthy value to force a repaint of the element's parent
+   * @example
+   * onFieldBlur(ev: FieldEvent) {
+   *   this.activeField = null;
+   * }
+   */
+  onFieldBlur?(ev: FieldEvent): unknown;
+
+  /**
+   * ***Override***
+   * Called on every keystroke in a two-way bound text-like element
+   * (text, password, email, number, search, textarea, etc.).
+   * Not fired for checkboxes, radios or selects; use onFieldChange for those.
+   * The bound model property is already updated when this is called, but the UI is not re-rendered.
+   * @param {FieldEvent} ev input event; `ev.target` is the edited element
+   * @returns truthy value to force a repaint of the element's parent
+   * @example
+   * onFieldInput(ev: FieldEvent) {
+   *   this.lastEdited = ev.target.name;
+   * }
+   */
+  onFieldInput?(ev: FieldEvent): unknown;
+
+  /**
+   * ***Override***
+   * Called when the value of any two-way bound form element is committed
+   * (text field blurred after editing, checkbox/radio toggled, select option picked).
+   * The bound model property is already updated when this is called.
+   * @param {FieldEvent} ev change event; `ev.target` is the changed element
+   * @returns truthy value to force a repaint of the element's parent
+   * @example
+   * onFieldChange(ev: FieldEvent) {
+   *   this.recalculateTotals();
+   * }
+   */
+  onFieldChange?(ev: FieldEvent): unknown;
+
+  /**
+   * ***Override***
+   * Called when any two-way bound form element is clicked.
+   * @param {FieldEvent} ev click event; `ev.target` is the clicked element
+   * @returns truthy value to force a repaint of the element's parent
+   * @example
+   * onFieldClick(ev: FieldEvent) {
+   *   this.lastClicked = ev.target.name;
+   * }
+   */
+  onFieldClick?(ev: FieldEvent): unknown;
+}
+
+/**
+ * Collect implemented onField* hooks of the context into an event callback map for Binder.bindElements
+ */
+export function collectFieldHooks(context: any): Partial<EventCallbacks> {
+  const callbacks: Partial<EventCallbacks> = {};
+  for (const evName in FIELD_HOOKS) {
+    const hook = context[FIELD_HOOKS[evName as keyof typeof FIELD_HOOKS]];
+    if (typeof hook === 'function') {
+      callbacks[evName] = hook;
+    }
+  }
+  return callbacks;
 }
 
 /**

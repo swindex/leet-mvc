@@ -4,9 +4,10 @@ module.exports = {
   roots: ['<rootDir>/spec/tests'],
   testMatch: ['**/*-spec.ts'],
   moduleFileExtensions: ['ts', 'js', 'json'],
-  // htmlparser2 v12 and its dependency tree are ESM-only; let babel-jest transpile them for the CJS Jest runtime
+  // htmlparser2 v12 and its dependency tree are ESM-only; let babel-jest transpile them for the CJS Jest runtime.
+  // The optional `.pnpm/` prefix handles pnpm's store layout (node_modules/.pnpm/<pkg>@<ver>/node_modules/<pkg>/).
   transformIgnorePatterns: [
-    '/node_modules/(?!htmlparser2/|entities/|domhandler/|domutils/|domelementtype/|dom-serializer/)',
+    '/node_modules/(?!(\\.pnpm/)?(htmlparser2|entities|domhandler|domutils|domelementtype|dom-serializer)[@/])',
   ],
   transform: {
     '^.+\\.js$': ['babel-jest', {

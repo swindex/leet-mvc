@@ -4,6 +4,7 @@ import { Forms } from "../../components/Forms";
 import { Alert } from "../../core/simple_confirm";
 import { HeaderPage } from "../../pages/HeaderPage/HeaderPage";
 import { NumericKeyboard } from "../../pages/NumericKeyboard/NumericKeyboard";
+import { FieldEvent } from "../../core/binder/types";
 
 export class TestFormsSelectItemsPage extends HeaderPage {
 	form1data: any;
@@ -52,6 +53,10 @@ export class TestFormsSelectItemsPage extends HeaderPage {
 
 	get template(){
 		return this.extendTemplate(super.template, template)
+	}
+
+	onFieldChange(ev: FieldEvent): unknown {
+		
 	}
 }
 

@@ -4,7 +4,9 @@ import { ChangeWatcher } from '../core/ChangeWatcher';
 import { tryCall } from '../core/helpers';
 import { BaseComponent } from '../components/BaseComponent';
 import { Objects } from '../core/Objects';
+import { collectFieldHooks, EventCallbacks, FieldHooks } from '../core/binder/types';
 
+export interface BasePage extends FieldHooks {}
 export class BasePage extends ChangeWatcher{
   [key: string]: any;
   page!: HTMLElement;
@@ -123,11 +125,16 @@ export class BasePage extends ChangeWatcher{
 
   //Implementation of Lifecycle callbacks that are called by NavController
   /**
-	 * ***OverrideCallSuper***
-	 * Initialize binder
+	 * ***Internal***
+	 * Initialize binder. Called by NavController.
+	 * To react to events of bound form elements implement onFieldFocus/onFieldBlur/onFieldInput/onFieldChange/onFieldClick.
+	 * Passing a callback map by overriding this method is legacy; the map takes precedence over the hooks.
 	 */
-  _init(binderEvent: any){
-    this.binder!.bindElements(binderEvent, this.template);
+  _init(binderEvent?: Partial<EventCallbacks> | ((event: Event) => void)){
+    if (typeof binderEvent === 'function') {
+      binderEvent = { change: binderEvent };
+    }
+    this.binder!.bindElements({ ...collectFieldHooks(this), ...binderEvent }, this.template);
     this.page = this.binder!.vdom!.elem as HTMLElement;
     super.startWatch();
   }
