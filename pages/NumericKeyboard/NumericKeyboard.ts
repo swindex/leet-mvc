@@ -61,7 +61,7 @@ function focusEventHandler(event) {
       NumericKeyboard._page.focusElement(elem);
       //}
     } else {
-      NumericKeyboard._page = Injector.Nav.push(NumericKeyboardPage, NumericKeyboard.options);
+      NumericKeyboard._page = Injector.Nav.pushInto(document.body, NumericKeyboardPage, NumericKeyboard.options);
       NumericKeyboard.isOpen = true;
       NumericKeyboard._page.focusElement(elem);
       NumericKeyboard._page.onDestroy = () => {
